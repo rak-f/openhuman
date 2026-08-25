@@ -31,6 +31,7 @@ pub fn build_search_tools(root_config: &Config) -> Vec<Box<dyn Tool>> {
         SearchEngine::Brave => engines::brave::build(root_config, params),
         SearchEngine::Querit => engines::querit::build(root_config, params),
         SearchEngine::Exa => engines::exa::build(root_config, params),
+        SearchEngine::Firecrawl => engines::firecrawl::build(root_config, params),
     };
 
     if engine != SearchEngine::Disabled {
@@ -114,6 +115,37 @@ mod tests {
     fn exa_without_a_key_falls_back_to_the_managed_surface() {
         let mut cfg = Config::default();
         cfg.search.engine = "exa".to_string();
+
+        let tools = super::build_search_tools(&cfg);
+        let names = tools.iter().map(|tool| tool.name()).collect::<Vec<_>>();
+
+        assert_eq!(names, vec!["web_search_tool"]);
+    }
+
+    #[test]
+    fn firecrawl_engine_registers_the_byok_firecrawl_family() {
+        let mut cfg = Config::default();
+        cfg.search.engine = "firecrawl".to_string();
+        cfg.search.firecrawl.api_key = Some("test-key".to_string());
+
+        let tools = super::build_search_tools(&cfg);
+        let names = tools.iter().map(|tool| tool.name()).collect::<Vec<_>>();
+
+        assert_eq!(
+            names,
+            vec![
+                "web_search_tool",
+                "firecrawl_search",
+                "firecrawl_scrape",
+                "firecrawl_map"
+            ]
+        );
+    }
+
+    #[test]
+    fn firecrawl_without_a_key_falls_back_to_the_managed_surface() {
+        let mut cfg = Config::default();
+        cfg.search.engine = "firecrawl".to_string();
 
         let tools = super::build_search_tools(&cfg);
         let names = tools.iter().map(|tool| tool.name()).collect::<Vec<_>>();

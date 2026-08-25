@@ -1,5 +1,6 @@
 mod brave;
 mod exa;
+mod firecrawl;
 mod parallel;
 mod querit;
 mod searxng;
@@ -12,6 +13,10 @@ pub use brave::{
 };
 pub use exa::{
     ExaFindSimilarTool, ExaGetContentsTool, ExaResultItem, ExaSearchResponse, ExaSearchTool,
+};
+pub use firecrawl::{
+    FirecrawlDocument, FirecrawlMapTool, FirecrawlMetadata, FirecrawlScrapeTool,
+    FirecrawlSearchData, FirecrawlSearchResponse, FirecrawlSearchTool,
 };
 pub use parallel::{
     ParallelChatTool, ParallelDatasetTool, ParallelEnrichTool, ParallelExtractTool,

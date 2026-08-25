@@ -7,7 +7,7 @@ icon: magnifying-glass
 
 # Web Search
 
-The agent can search the live web on its own. By default this runs on **OpenHuman Managed** search: the query goes through the OpenHuman backend, currently powered by [Exa](https://exa.ai), so you never carry a search API key. You can also bring your own key for Exa, Brave, or Querit, or enable the backend-proxied Parallel engine. If you run your own [SearXNG](https://docs.searxng.org/) instance, you can expose `searxng_search` to RPC and MCP clients as a private, self-hosted search tool.
+The agent can search the live web on its own. By default this runs on **OpenHuman Managed** search: the query goes through the OpenHuman backend, currently powered by [Exa](https://exa.ai), so you never carry a search API key. You can also bring your own key for Exa, Firecrawl, Brave, or Querit, or enable the backend-proxied Parallel engine. If you run your own [SearXNG](https://docs.searxng.org/) instance, you can expose `searxng_search` to RPC and MCP clients as a private, self-hosted search tool.
 
 ## What it's good for
 
@@ -23,6 +23,7 @@ Pick the engine under **Connections → Search**. Exactly one engine is active a
 | ------------------------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | **OpenHuman Managed** (default) | Not needed             | The OpenHuman backend, currently powered by [Exa](https://exa.ai).                                                                                                                                                                                                       |
 | **Exa**                         | Your API key           | Straight to `https://api.exa.ai` with your key.                                                                                                                                                                                                                          |
+| **Firecrawl**                   | Your API key           | Straight to `https://api.firecrawl.dev` with your key.                                                                                                                                                                                                                   |
 | **Parallel**                    | Local enablement value | Parallel-specific tools go through the OpenHuman backend to Parallel; the canonical `web_search_tool` keeps using the backend-resolved managed provider (currently Exa). The value selects the engine locally and is not sent to Parallel for authentication or billing. |
 | **Brave**                       | Your API key           | Straight to the Brave Search API with your key.                                                                                                                                                                                                                          |
 | **Querit**                      | Your API key           | Straight to the Querit API with your key.                                                                                                                                                                                                                                |
@@ -65,6 +66,40 @@ EXA_API_KEY=your-exa-api-key
 ```
 
 `OPENHUMAN_EXA_API_KEY` and `EXA_API_KEY` both override `search.exa.api_key`; treat environment-provided keys as sensitive secrets.
+
+### Firecrawl (bring your own key)
+
+[Firecrawl](https://firecrawl.dev) pairs web search with a page fetcher that renders JavaScript and gets through anti-bot measures, so the agent can read pages a plain HTTP fetch cannot. Grab a key from [firecrawl.dev](https://firecrawl.dev) and save it as `search.firecrawl.api_key`. Calls then go straight from your machine to `https://api.firecrawl.dev` with your key and never touch the managed backend. When secret encryption is enabled, OpenHuman stores the key as ciphertext in `config.toml`; the OS keyring protects the master encryption key, not the Firecrawl key itself.
+
+Choosing Firecrawl registers its search-and-fetch family for the agent, on top of the usual `web_search_tool`:
+
+- `firecrawl_search` - ranked pages with URLs, titles, and snippets. Supports the `web` and `news` sources, a geographic `location` bias, a `time_range` filter, and an opt-in `include_content` flag that also scrapes each result page as markdown.
+- `firecrawl_scrape` - one page fetched as clean, LLM-ready markdown, with `only_main_content` and `wait_for` overrides for nav-heavy or client-rendered pages.
+- `firecrawl_map` - the URLs on a site, without fetching their content, for locating the right page before scraping it.
+
+Firecrawl also serves an `images` search source. It is deliberately not exposed: its items carry base64 data URLs that would flood the agent transcript.
+
+You can select it from `config.toml`:
+
+```toml
+[search]
+engine = "firecrawl"
+
+[search.firecrawl]
+api_key = "your-firecrawl-api-key"
+```
+
+Do not commit a plaintext API key from this example. A key entered directly in `config.toml` remains plaintext until OpenHuman next saves the configuration with secret encryption enabled.
+
+Or via environment:
+
+```bash
+OPENHUMAN_SEARCH_ENGINE=firecrawl
+FIRECRAWL_API_KEY=your-firecrawl-api-key
+# OPENHUMAN_FIRECRAWL_API_KEY is accepted as well
+```
+
+`OPENHUMAN_FIRECRAWL_API_KEY` and `FIRECRAWL_API_KEY` both override `search.firecrawl.api_key`; treat environment-provided keys as sensitive secrets. The endpoint reference for every option above lives at [docs.firecrawl.dev](https://docs.firecrawl.dev).
 
 ## Self-hosted SearXNG
 

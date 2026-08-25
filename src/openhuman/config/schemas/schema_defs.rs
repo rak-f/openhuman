@@ -442,6 +442,10 @@ pub fn schemas(function: &str) -> ControllerSchema {
                     "exa_api_key",
                     "Exa API key (empty string clears the stored key).",
                 ),
+                optional_string(
+                    "firecrawl_api_key",
+                    "Firecrawl API key (empty string clears the stored key).",
+                ),
                 FieldSchema {
                     name: "allowed_domains",
                     ty: TypeSchema::Option(Box::new(TypeSchema::Array(Box::new(
